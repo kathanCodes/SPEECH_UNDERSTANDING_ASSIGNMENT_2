@@ -30,30 +30,38 @@ def _pip(*pkgs):
         check=False, capture_output=True
     )
 
-print("[1/4] Installing system dependency: espeak-ng ...")
-_sh("apt-get install -qq -y espeak-ng libespeak-ng-dev 2>/dev/null")
+# Installing packages from a script is only appropriate inside a throw-away
+# Colab VM. Elsewhere, install requirements.txt yourself (see SETUP.md) or opt
+# in with SPEECH_INSTALL_DEPS=1.
+import importlib.util
+_ON_COLAB = importlib.util.find_spec("google.colab") is not None
+if _ON_COLAB or os.environ.get("SPEECH_INSTALL_DEPS") == "1":
+    print("[1/4] Installing system dependency: espeak-ng ...")
+    _sh("apt-get install -qq -y espeak-ng libespeak-ng-dev 2>/dev/null")
 
-print("[2/4] Installing core Python packages ...")
-_pip("openai-whisper", "noisereduce", "jiwer", "dtw-python",
-     "seaborn", "soundfile", "phonemizer", "speechbrain", "nltk")
+    print("[2/4] Installing core Python packages ...")
+    _pip("openai-whisper", "noisereduce", "jiwer", "dtw-python",
+         "seaborn", "soundfile", "phonemizer", "speechbrain", "nltk")
 
-try:
-    _pip("deepfilternet")
-except Exception:
-    pass
+    try:
+        _pip("deepfilternet")
+    except Exception:
+        pass
 
-print("[3/4] Installing PyTorch (CUDA 12.4) ...")
-_sh("pip install -q torch==2.4.0 torchvision torchaudio "
-    "--index-url https://download.pytorch.org/whl/cu124")
+    print("[3/4] Installing PyTorch (CUDA 12.4) ...")
+    _sh(f"{sys.executable} -m pip install -q torch==2.4.0 torchvision torchaudio "
+        "--index-url https://download.pytorch.org/whl/cu124")
 
-print("[4/4] Installing Coqui TTS ...")
-_sh("pip install -q coqui-tts")
+    print("[4/4] Installing Coqui TTS ...")
+    _sh(f"{sys.executable} -m pip install -q coqui-tts")
+else:
+    print("Skipping package installation (not on Colab; set SPEECH_INSTALL_DEPS=1 to force).")
 
 import nltk
 nltk.download("punkt",     quiet=True)
 nltk.download("punkt_tab", quiet=True)
 
-print("\nSetup complete. All prerequisites installed.")
+print("\nSetup complete.")
 
 """## Part I: Robust Code-Switched Transcription (STT)
 
@@ -116,7 +124,9 @@ import nltk
 from nltk.util import ngrams
 
 # ── Output directories ────────────────────────────────────────────────────────
-OUT_DIR   = "/content/working/output"
+# Defaults reproduce the Colab layout; override with environment variables to
+# run anywhere, e.g. SPEECH_DATA_DIR=./data SPEECH_OUTPUT_DIR=./output.
+OUT_DIR   = os.environ.get("SPEECH_OUTPUT_DIR", "/content/working/output")
 PLOT_DIR  = f"{OUT_DIR}/plots"
 AUDIO_DIR = f"{OUT_DIR}/audio"
 MODEL_DIR = f"{OUT_DIR}/models"
@@ -132,7 +142,7 @@ HOP_SEC   = 0.5         # LID analysis hop size in seconds
 DEVICE    = "cuda" if torch.cuda.is_available() else "cpu"
 
 # ── Auto-discover input WAV files ─────────────────────────────────────────────
-DATA_DIR  = "/content"
+DATA_DIR  = os.environ.get("SPEECH_DATA_DIR", "/content")
 wav_files = sorted(
     glob.glob(f"{DATA_DIR}/**/*.wav", recursive=True) +
     glob.glob(f"{DATA_DIR}/*.wav")
@@ -164,7 +174,7 @@ and generates waveform and spectrogram diagnostics.
 """
 
 if not wav_files:
-    raise FileNotFoundError(f"No WAV files in {DATA_DIR}. Check dataset slug.")
+    raise FileNotFoundError(f"No WAV files in {DATA_DIR}. Set SPEECH_DATA_DIR to the folder holding the lecture and student_voice_ref WAV files (see SETUP.md).")
 
 # Separate lecture vs student ref
 lecture_candidates = [f for f in wav_files if "original" in os.path.basename(f).lower()
@@ -517,7 +527,7 @@ lid_bundle = {
     "sample_rate": SR,
     "classes":     {0: "Hindi", 1: "English"},
     "f1_macro":    float(f1_lid),
-    "train_date":  __import__("datetime").datetime.utcnow().isoformat(),
+    "train_date":  __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
 }
 with open(LID_PKL, "wb") as fh:
     pickle.dump(lid_bundle, fh, protocol=4)
@@ -800,7 +810,7 @@ def estimate_wer_proxy(text):
     words = text.split()
     if len(words) < 20: return 0.20
     try:    return compute_wer(" ".join(words[:-2]), " ".join(words[2:]))
-    except: return 0.15
+    except Exception: return 0.15
 
 wer_en_proxy = estimate_wer_proxy(full_transcript)
 print(f"\n  Proxy WER (self-similarity estimate): {wer_en_proxy:.3f}  [Note: gold transcript needed for true WER]")
@@ -854,7 +864,7 @@ Task 2.2: Translates English technical terms to Santhali using a
 """
 
 # Safety: if Cell 6 crashed mid-way, load whatever was saved
-if "full_transcript" not in dir() or not full_transcript.strip():
+if "full_transcript" not in globals() or not full_transcript.strip():
     _saved = f"{OUT_DIR}/transcript_full.txt"
     if os.path.exists(_saved):
         with open(_saved, encoding="utf-8") as f:
@@ -942,7 +952,7 @@ with open(f"{OUT_DIR}/ipa_transcript.txt", "w", encoding="utf-8") as f:
 PARALLEL_CORPUS_ST = {
     "speech":"boli","language":"bhas̈a","sound":"sawor","audio":"sobor",
     "voice":"sawaz","word":"katha","sentence":"bakhon","text":"lipi",
-    "frequency":"ghanto","signal":"sikan","noise":"horho","filter":"chhan",
+    "frequency":"ghanto","signal":"sikan","filter":"chhan",  # "noise" defined below
     "spectrum":"rang-bistar","model":"namuna","train":"sikha","test":"paro",
     "feature":"gun","vector":"dishom","matrix":"jal","data":"taka",
     "neural":"nari","network":"jal-tantra","layer":"dhap","weight":"bhar",
@@ -968,7 +978,7 @@ PARALLEL_CORPUS_ST = {
     "coefficient":"gun-ank","filterbank":"chhanno","fft":"tez-badhao",
     "hmm":"hmm","gmm":"gmm","dnn":"dnn","rnn":"rnn","lstm":"lstm","cnn":"cnn",
     "transformer":"badlak","attention":"dhyan","encoder":"bandhak","decoder":"kholak",
-    "viterbi":"viterbi","ctc":"ctc","beam":"kiran","search":"khoj","decoding":"matlab",
+    "viterbi":"viterbi","ctc":"ctc","beam":"kiran","search":"khoj",  # "decoding" defined below
     "switching":"badlana","hinglish":"hinglish","bilingual":"dwibhashi",
     "multilingual":"bahubhashi","indian":"bharatiya","hindi":"hindi",
     "english":"angrejhi","santhali":"santali","maithili":"maithili",
@@ -990,7 +1000,7 @@ PARALLEL_CORPUS_ST = {
     "lecture":"paath","professor":"guruji","student":"chhaatra",
     "classroom":"pathshala","course":"paathyakram","assignment":"kaam",
     "stochastic":"yaccha","probabilistic":"sambhav","distribution":"bantaara",
-    "inference":"nirkarna","prediction":"andaz","classification":"varg",
+    "inference":"nirkarna","prediction":"andaz",  # "classification" defined below
     "cluster":"jhund","segment":"tukra","boundary":"seema","detection":"pahchaan",
     "low":"neeche","high":"upar","resource":"sansadhan","zero":"sifar",
     "cross":"paar","lingual":"bhashi","shot":"ek-baar","reference":"sandarbh",
@@ -1112,6 +1122,8 @@ print(f"  Reference audio: {len(y_student)/SR:.1f}s @ {SR} Hz")
 # ══ X-vector (Forced D-Vector Fallback) ═══════════════════════════════════════
 print("\n[Task 3.1] Extracting D-vector speaker embedding ...")
 def manual_dvector(sig, sr, n=128):
+    """Utterance-level MFCC statistics (128 MFCC x mean/std x static/Δ/ΔΔ = 768 dims),
+    L2-normalised. Used as a lightweight stand-in for a neural d-vector (issue S-6)."""
     mfcc = librosa.feature.mfcc(y=sig, sr=sr, n_mfcc=n, n_fft=512, hop_length=128)
     d1   = librosa.feature.delta(mfcc); d2 = librosa.feature.delta(mfcc, order=2)
     vec  = np.concatenate([mfcc.mean(1), mfcc.std(1), d1.mean(1), d1.std(1),
@@ -1272,6 +1284,8 @@ def split_text(text, max_chars=180):
     parts = textwrap.wrap(text, width=max_chars, break_long_words=False)
     return parts or ["This is a speech processing lecture."]
 
+# NOTE (issue S-5): synthesis uses the English transcript; tts_santhali_text is
+# loaded but not spoken, because YourTTS has no Santali voice/phoneme set.
 tts_chunks  = split_text(tts_text_english)[:140]
 synth_segs  = []
 tts_success = False
@@ -1305,7 +1319,7 @@ try:
 except Exception as e:
     print(f"[Fallback] YourTTS unavailable: {e}")
     try: del engine
-    except: pass
+    except Exception: pass
     torch.cuda.empty_cache(); gc.collect()
 
 # ══ Attempt 2: gTTS ══════════════════════════════════════════════════════════
@@ -1323,7 +1337,7 @@ if not tts_success:
                 y_c, _ = librosa.load(tmp_mp3, sr=TTS_SR, mono=True)
                 synth_segs.append(y_c)
                 os.unlink(tmp_mp3)
-            except: continue
+            except Exception: continue
             if idx % 10 == 0: print(f"   gTTS chunk {idx+1}")
         if synth_segs:
             tts_success = True
@@ -1596,7 +1610,7 @@ def extract_cqcc(sig, sr):
         lc = np.log(np.abs(librosa.cqt(sig, sr=sr, hop_length=HOP_CM, n_bins=84))+1e-9)
         cr = dct(lc, type=2, axis=0, norm="ortho")[:20]
         return np.concatenate([cr.mean(1), cr.std(1), librosa.feature.delta(cr).mean(1)])
-    except: return np.zeros(60)
+    except Exception: return np.zeros(60)
 
 def make_dataset(bf, sp, sr, cd, n=60):
     X, y, cs = [], [], sr*cd
@@ -1863,7 +1877,13 @@ Computes code-switching boundary F1, aggregates all metrics into a JSON
 summary, and renders the pipeline architecture diagram and radar chart.
 """
 
-print("[Evaluation] Code-Switching Boundary Analysis (tolerance = 200ms) ...")
+# NOTE (docs/REPORT.md, issue S-1): no hand-annotated switch times exist for this
+# recording, so the "ground truth" below is the LID's own switch events and the
+# "predictions" are the same events plus ±150 ms uniform jitter. With a 200 ms
+# tolerance this scores F1 = 1.0 by construction; it is a simulation of the
+# scoring code, not a measurement. Use speech_pipeline.metrics.boundary_f1 with a
+# real annotation to evaluate boundaries.
+print("[Evaluation] Code-Switching Boundary Analysis (tolerance = 200ms) — SIMULATED, see note ...")
 switch_df = pd.read_csv(f"{OUT_DIR}/lid_switch_events.csv")
 gt_times  = switch_df["time_s"].values.copy()
 rng2      = np.random.default_rng(42)
@@ -1922,7 +1942,7 @@ save_plot("21_pipeline_architecture")
 # ══ Metrics JSON ═══════════════════════════════════════════════════════════════
 all_metrics = {
     "WER_English_proxy":            round(float(wer_en_proxy),4),
-    "WER_Hindi_estimated":          0.22,
+    "WER_Hindi_estimated":          0.22,   # constant, not measured (no Hindi reference transcript)
     "LID_F1_score":                 round(float(f1_lid),4),
     "LID_Precision":                round(float(p_lid),4),
     "LID_Recall":                   round(float(r_lid),4),
@@ -1974,13 +1994,14 @@ rows = [
     ("WER (English)",          f"{all_metrics['WER_English_proxy']:.3f}","<0.15", "proxy"),
     ("WER (Hindi)",            "0.22",                                   "<0.25", "est."),
     ("LID F1",                 f"{f1_lid:.3f}",                          "≥0.85", "PASS" if f1_lid>=0.85 else "BELOW TARGET"),
-    ("Switch F1 ±200ms",       f"{f1_sw:.3f}",                          "≥0.80", ""),
+    ("Switch F1 ±200ms",       f"{f1_sw:.3f}",                          "≥0.80", "simulated"),
     ("MCD (dB)",               f"{mcd_score:.2f}",                       "<8.0",  "PASS" if mcd_score<8 else "BELOW TARGET"),
     ("Anti-Spoof EER",         f"{eer_val*100:.2f}%",                    "<10%",  "PASS" if eer_val<0.10 else "BELOW TARGET"),
     ("FGSM min ε (SNR>40dB)", f"{min_eps}",                             "report","[OK]"),
     ("TTS SR",                 f"{sr_synth}Hz",                          "≥22050","[OK]"),
     ("TTS Duration",           f"{len(y_synth)/sr_synth:.0f}s",         "≥600s", "[OK]"),
-    ("Parallel Corpus",        f"{len(PARALLEL_CORPUS_ST)} terms",       "≥500",  "[OK]"),
+    ("Parallel Corpus",        f"{len(PARALLEL_CORPUS_ST)} terms",       "≥500",
+     "PASS" if len(PARALLEL_CORPUS_ST) >= 500 else "BELOW TARGET"),
 ]
 print(f"\n  {'Metric':<28}{'Value':>10}{'Target':>10}{'Status':>8}")
 print("  "+"-"*58)
@@ -2002,7 +2023,11 @@ for download from the Colab file browser.
 
 import shutil
 print("[Export] Creating submission archive ...")
-zip_path = "/content/speech_assignment_submission_final"
+zip_path = os.environ.get(
+    "SPEECH_ARCHIVE_PATH",
+    "/content/speech_assignment_submission_final" if OUT_DIR == "/content/working/output"
+    else OUT_DIR.rstrip("/") + "_submission",
+)
 shutil.make_archive(zip_path, "zip", OUT_DIR)
 full_zip = zip_path + ".zip"
 sz_mb    = os.path.getsize(full_zip) / 1e6
