@@ -11,8 +11,8 @@ dist/
 htmlcov/
 
 # Local pipeline runs (SPEECH_OUTPUT_DIR) and extracted audio
-output/
-data/
+/output/
+/data/
 B23CM1063_SPEECH_ASSIGNMENT_2/audio/
 *.tmp.wav
 output_submission.zip
