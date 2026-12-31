@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local pipeline runs (SPEECH_OUTPUT_DIR) and extracted audio
+output/
+data/
+B23CM1063_SPEECH_ASSIGNMENT_2/audio/
+*.tmp.wav
+output_submission.zip
