@@ -61,7 +61,7 @@ flowchart TB
     g[g2p.py] --- t[translate.py + data/corpus_santhali.json]
     m[metrics.py: boundary F1, EER] --- cli[cli.py: lid · ipa · translate · boundaries]
   end
-  c5b -. lid_weights.npz .-> l
+  c5b -.->|lid_weights.npz| l
 ```
 
 ### 2.2 Technology
