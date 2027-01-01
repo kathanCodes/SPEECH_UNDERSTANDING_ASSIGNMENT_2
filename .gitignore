@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local pipeline runs (SPEECH_OUTPUT_DIR) and extracted audio
+/output/
+/data/
+B23CM1063_SPEECH_ASSIGNMENT_2/audio/
+
+# not for publication: third-party recording, voice clone, restricted report
+B23CM1063_SPEECH_ASSIGNMENT_2/audio.zip
+B23CM1063_SPEECH_ASSIGNMENT_2/report.pdf
+*.tmp.wav
+output_submission.zip

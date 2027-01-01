@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-pipeline"
+version = "1.1.0"
+description = "Code-switched (Hinglish) speech processing: frame-level LID, Hinglish G2P, English to Santhali term translation and evaluation metrics. Library and CLI extracted from Speech Understanding Assignment 2."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kathan Zula" }]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "librosa>=0.10",
+  "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "scikit-learn>=1.4"]
+
+[project.scripts]
+speech-pipeline = "speech_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+speech_pipeline = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+# The submitted Colab export is kept as submitted (see docs/REPORT.md §4); it is
+# syntax-checked and parity-tested instead of linted.
+extend-exclude = ["B23CM1063_SPEECH_ASSIGNMENT_2"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY"]

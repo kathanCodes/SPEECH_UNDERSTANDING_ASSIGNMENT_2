@@ -32,3 +32,31 @@ This pipeline is optimized for execution in a **Linux/Ubuntu** environment equip
 ```bash
 sudo apt-get update
 sudo apt-get install -qq -y espeak-ng libespeak-ng-dev
+```
+
+**2. Python Dependencies**
+```bash
+pip install -r requirements.txt
+pip install torch==2.4.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+```
+
+**3. Input Audio**
+Place the lecture recording (file name containing `original` or `lecture`) and the reference voice (file name containing `student`, `ref`, `voice` or `speaker`) as WAV files in the data folder. The recordings used for the submitted run are not published: they include a third-party interview and a cloned voice.
+
+**4. Run**
+```bash
+# Colab: upload the WAV files to /content and run the cells in order.
+# Elsewhere: point the pipeline at your folders.
+SPEECH_DATA_DIR=./data SPEECH_OUTPUT_DIR=./output python pipeline.py
+```
+
+## Repository Contents
+
+| Path | Contents |
+|------|----------|
+| `pipeline.py` | Full pipeline (Colab export, 12 cells) |
+| `models/` | LID weights (`lid_weights.npz`, `.pkl`, metadata), speaker embedding, DTW prosody arrays |
+| `Other/` | Transcript, IPA, Santhali translation, corpus, LID switch events, FGSM sweep, metrics summary, plots |
+| `implementationNote.pdf` | Implementation note |
+
+The repository root adds a tested library and CLI for the CPU-only parts of this pipeline; see the top-level `README.md`, `SETUP.md` and `docs/REPORT.md`.
