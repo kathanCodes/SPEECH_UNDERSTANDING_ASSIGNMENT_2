@@ -43,11 +43,10 @@ speech-pipeline translate "speech recognition with hidden markov model" --show-o
 speech-pipeline boundaries reference.csv switches.csv --tolerance 0.2
 ```
 
-`python -m speech_pipeline …` works too. To try the CLI on the submitted audio:
+`python -m speech_pipeline …` works too. The recordings used for the submission are not published, but any speech recording works (git ignores `data/`):
 
 ```bash
-mkdir -p data && unzip -o B23CM1063_SPEECH_ASSIGNMENT_2/audio.zip -d data
-speech-pipeline lid data/audio/original_segment.mp3 --denoise --events data/switches.csv
+speech-pipeline lid data/recording.mp3 --denoise --events data/switches.csv
 ```
 
 ### Using it from Python
@@ -73,7 +72,7 @@ ruff check . && ruff format --check .
 
 ### On Google Colab (as submitted)
 
-1. Upload `pipeline.py` and the two WAV inputs: the lecture, with a file name containing `original` or `lecture`, and the reference voice, with a name containing `student`, `ref`, `voice` or `speaker`. Put them in `/content`. `audio.zip` has the inputs used; `original_segment.mp3` must be converted to WAV first (`ffmpeg -i original_segment.mp3 -ar 16000 original_segment.wav`).
+1. Upload `pipeline.py` and the two WAV inputs: the lecture, with a file name containing `original` or `lecture`, and the reference voice, with a name containing `student`, `ref`, `voice` or `speaker`. Put them in `/content`. Convert an MP3 to WAV first (`ffmpeg -i original_segment.mp3 -ar 16000 original_segment.wav`).
 2. Select a GPU runtime. Then either paste the cells in order, or run `!python pipeline.py`. On Colab the script installs its own dependencies.
 3. Outputs go to `/content/working/output/` (`plots/`, `audio/`, `models/`, CSV/JSON/TXT), and are also zipped to `/content/working/speech_assignment_submission_final.zip`.
 
@@ -85,9 +84,10 @@ python3.11 -m venv .venv-full && source .venv-full/bin/activate
 pip install -r B23CM1063_SPEECH_ASSIGNMENT_2/requirements.txt
 pip install torch==2.4.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124   # or the CPU wheel
 
-mkdir -p data && unzip -o B23CM1063_SPEECH_ASSIGNMENT_2/audio.zip -d data
-ffmpeg -i data/audio/original_segment.mp3 -ar 16000 data/audio/original_segment.wav
-rm data/audio/output_LRL_cloned.wav data/audio/adversarial_5s_segment.wav   # outputs, not inputs
+# your inputs: a recording to process and about 60 s of the reference voice
+mkdir -p data
+ffmpeg -i my_recording.mp3 -ar 16000 data/original_segment.wav
+ffmpeg -i my_voice.mp3 -ar 16000 data/student_voice_ref.wav
 
 SPEECH_DATA_DIR=./data SPEECH_OUTPUT_DIR=./output python B23CM1063_SPEECH_ASSIGNMENT_2/pipeline.py
 ```

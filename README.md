@@ -83,8 +83,7 @@ To rerun the full pipeline (Whisper, TTS; a CUDA GPU is recommended), see [SETUP
 │   ├── pipeline.py                  # Colab export, 12 cells
 │   ├── models/                      # LID weights (.npz/.pkl/.json), speaker vector, DTW arrays
 │   ├── Other/                       # transcript, IPA, translation, corpus, CSVs, metrics, plots/
-│   ├── audio.zip                    # lecture segment, reference, synthesis, adversarial clip
-│   ├── report.pdf · implementationNote.pdf · requirements.txt · README.md
+│   ├── implementationNote.pdf · requirements.txt · README.md
 ├── src/speech_pipeline/             # library + CLI (features, lid, g2p, translate, metrics, cli)
 ├── tests/                           # parity with pipeline.py, artefact reproduction, unit tests
 ├── docs/REPORT.md                   # academic review report
@@ -98,7 +97,7 @@ To rerun the full pipeline (Whisper, TTS; a CUDA GPU is recommended), see [SETUP
 - **Parity:** `tests/test_parity.py` compiles the actual functions and tables from `pipeline.py` (via the AST, because the file runs the whole pipeline on import). It asserts that the library gives identical outputs: the G2P table and function, the corpus and translation, spectral subtraction, SNR, and the 276-dim features.
 - **Reproduction:** `tests/test_reproduction.py` regenerates `Other/ipa_transcript.txt` and `Other/translated_santhali.txt` byte-for-byte from the submitted transcript. It also checks that NumPy inference from `lid_weights.npz` equals the submitted scikit-learn pickle (to 1e-9, with identical labels).
 - **Units and CLI:** features, denoising, boundary-F1 matching, EER and every CLI command.
-- **Real data (manual):** `speech-pipeline lid` on the submitted `original_segment.mp3` gives 407 switch events. 382 of the 403 submitted events match exactly (boundary F1 0.94), despite the MP3 round-trip and the skipped noisereduce pass.
+- **Real data (manual):** `speech-pipeline lid` on the recording used for the submission (not published) gives 407 switch events. 382 of the 403 submitted events match exactly (boundary F1 0.94), despite the MP3 round-trip and the skipped noisereduce pass.
 
 CI runs Ruff, a compile check of `pipeline.py`, the tests and a CLI smoke test on Python 3.11 and 3.13.
 
@@ -117,11 +116,11 @@ Not deployed. The full pipeline needs Whisper-medium and Coqui TTS (several GB o
 
 - [SETUP.md](SETUP.md): installation, CLI, full pipeline, troubleshooting
 - [docs/REPORT.md](docs/REPORT.md): features, issues and resolutions, industry expectations, testing, limitations
-- [Submission README](B23CM1063_SPEECH_ASSIGNMENT_2/README.md), [report.pdf](B23CM1063_SPEECH_ASSIGNMENT_2/report.pdf) and [implementationNote.pdf](B23CM1063_SPEECH_ASSIGNMENT_2/implementationNote.pdf)
+- [Submission README](B23CM1063_SPEECH_ASSIGNMENT_2/README.md) and [implementationNote.pdf](B23CM1063_SPEECH_ASSIGNMENT_2/implementationNote.pdf)
 
 ## Licence and use
 
-This is university coursework, submitted for Speech Understanding. No open-source licence is granted. The report is marked "Assignment Submission — Not for Public Distribution". The audio includes a third-party recording and a voice clone, so don't reuse or redistribute it.
+This is university coursework, submitted for Speech Understanding. No open-source licence is granted. The submitted technical report (marked "Not for Public Distribution") and the recordings (a third-party interview and a voice clone) are not published here.
 
 ## Author
 

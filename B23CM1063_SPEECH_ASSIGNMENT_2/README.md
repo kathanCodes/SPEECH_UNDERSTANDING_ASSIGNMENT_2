@@ -41,7 +41,7 @@ pip install torch==2.4.0 torchvision torchaudio --index-url https://download.pyt
 ```
 
 **3. Input Audio**
-Place the lecture recording (file name containing `original` or `lecture`) and the reference voice (file name containing `student`, `ref`, `voice` or `speaker`) as WAV files in the data folder. `audio.zip` contains the files used for the submitted run.
+Place the lecture recording (file name containing `original` or `lecture`) and the reference voice (file name containing `student`, `ref`, `voice` or `speaker`) as WAV files in the data folder. The recordings used for the submitted run are not published: they include a third-party interview and a cloned voice.
 
 **4. Run**
 ```bash
@@ -57,7 +57,6 @@ SPEECH_DATA_DIR=./data SPEECH_OUTPUT_DIR=./output python pipeline.py
 | `pipeline.py` | Full pipeline (Colab export, 12 cells) |
 | `models/` | LID weights (`lid_weights.npz`, `.pkl`, metadata), speaker embedding, DTW prosody arrays |
 | `Other/` | Transcript, IPA, Santhali translation, corpus, LID switch events, FGSM sweep, metrics summary, plots |
-| `audio.zip` | Lecture segment, reference voice, synthesised output, adversarial segment |
-| `report.pdf`, `implementationNote.pdf` | Technical report and implementation note |
+| `implementationNote.pdf` | Implementation note |
 
 The repository root adds a tested library and CLI for the CPU-only parts of this pipeline; see the top-level `README.md`, `SETUP.md` and `docs/REPORT.md`.

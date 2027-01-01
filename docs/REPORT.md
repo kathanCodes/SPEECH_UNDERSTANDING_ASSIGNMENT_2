@@ -36,7 +36,7 @@ Code-switched speech breaks the single-language assumptions of standard ASR and 
 
 ### 1.3 Scope
 
-Everything in `B23CM1063_SPEECH_ASSIGNMENT_2/` except `pipeline.py` and the completed README is untouched. That includes `Other/`, `models/`, `audio.zip`, `report.pdf` and `implementationNote.pdf`. The GPU stages (Whisper, YourTTS, DeepFilterNet) were reviewed by reading the code but not rerun: they need a GPU, and a rerun would not reproduce the submitted numbers anyway.
+Everything in `B23CM1063_SPEECH_ASSIGNMENT_2/` except `pipeline.py` and the completed README is untouched. That includes `Other/`, `models/` and `implementationNote.pdf`. Two files, `audio.zip` and `report.pdf`, are no longer published (§4). The GPU stages (Whisper, YourTTS, DeepFilterNet) were reviewed by reading the code but not rerun: they need a GPU, and a rerun would not reproduce the submitted numbers anyway.
 
 ## 2. System Overview
 
@@ -117,9 +117,9 @@ The submission uses Python with NumPy, SciPy, librosa, scikit-learn 1.6.1 (accor
 | S-6 | "768-dim D-vector" | MFCC statistics (128 × 6), not a learned speaker embedding | ECAPA-TDNN (SpeechBrain) x-vector, with speaker similarity reported |
 | S-7 | 600 s output duration met | Synthesis shorter than 600 s is tiled (repeated) to length | Report the synthesised (non-repeated) duration |
 | S-8 | FGSM ε = 0.0003, 25 % flip | A fixed exponential spectral tilt whose direction depends on the sign of the mean SVM score; no gradient is computed. On a 5 s clip (8 frames), 25 % is 2 frames | Call it a "spectral-tilt perturbation", or compute finite-difference/surrogate gradients; use more frames |
-| S-9 | MCD 5.80 dB (5.74 dB in report.pdf) | MFCCs are mean- and variance-normalised per coefficient before DTW, which removes the speaker and channel offsets MCD is meant to capture, so the value is not comparable to published MCD. The JSON and PDF also disagree | Standard mel-cepstral distortion on unnormalised mel-cepstra (e.g. SPTK) |
+| S-9 | MCD 5.80 dB (5.74 dB in the technical report) | MFCCs are mean- and variance-normalised per coefficient before DTW, which removes the speaker and channel offsets MCD is meant to capture, so the value is not comparable to published MCD. The JSON and the technical report also disagree | Standard mel-cepstral distortion on unnormalised mel-cepstra (e.g. SPTK) |
 
-**Data and publication.** The "lecture" is a public interview recording of a well-known politician, not a classroom lecture, and `audio.zip` redistributes it along with a voice clone. `report.pdf` is marked "Not for Public Distribution", yet the repository is public. These are flagged for the author (§8). No files were removed.
+**Data and publication.** The "lecture" is a public interview recording of a well-known politician, not a classroom lecture, and `audio.zip` redistributed it along with a voice clone. `report.pdf` is marked "Not for Public Distribution", yet the repository is public. Both files were removed from the repository and from its git history in January 2027. No results were changed.
 
 ## 5. Industry Expectations and Improvements Implemented
 
@@ -156,7 +156,7 @@ The submission uses Python with NumPy, SciPy, librosa, scikit-learn 1.6.1 (accor
 - `pytest`: 21 passed in 1.7 s on Python 3.14 (librosa 0.11, scikit-learn 1.10).
 - `ruff check` and `ruff format --check`: clean.
 - NumPy vs pickle SVM: maximum absolute difference 9.6 × 10⁻¹⁴; labels agree on 100 %.
-- **Real data.** `speech-pipeline lid original_segment.mp3 --denoise` took 33 s on 8 CPU cores for 600 s of audio, giving 1,198 frames, 48.5 % English and 407 switch events. Against the 403 submitted events, 382 match exactly (precision 0.939, recall 0.948, F1 0.943, mean offset 0 ms). The remaining differences come from the MP3 round-trip in `audio.zip` and from the skipped noisereduce pass. Note that this shows the *model* is reproducible; it says nothing about whether the labels are correct languages (S-2).
+- **Real data.** `speech-pipeline lid original_segment.mp3 --denoise` took 33 s on 8 CPU cores for 600 s of audio, giving 1,198 frames, 48.5 % English and 407 switch events. Against the 403 submitted events, 382 match exactly (precision 0.939, recall 0.948, F1 0.943, mean offset 0 ms). The remaining differences come from the MP3 round-trip of the archived recording and from the skipped noisereduce pass. Note that this shows the *model* is reproducible; it says nothing about whether the labels are correct languages (S-2).
 
 ## 7. Deployment
 
@@ -173,7 +173,7 @@ The project is not deployed, and that is deliberate.
 3. **Anti-spoofing and attack protocols** need disjoint data and a gradient-based or black-box attack with more frames (S-4, S-8).
 4. **The MCD definition** should follow the standard formula so it can be compared with the literature (S-9).
 5. **Figure 17** (anti-spoofing dashboard) is produced by the code but absent from `Other/plots/`.
-6. **Rights and privacy (author action).** Consider making the repository private, or removing `audio.zip` and `report.pdf` from the public tree. The report says it is not for public distribution, the audio is a third-party recording, and the reference voice is a person's voice used for cloning. Deleting files on a branch does not remove them from git history.
+6. **Rights and privacy.** The recordings and the technical report are not published: the audio is a third-party recording, the reference voice is a person's voice used for cloning, and the report is marked as not for public distribution. A public demo would need a recording with a clear licence and a speaker who agrees to voice cloning.
 
 ## References
 
