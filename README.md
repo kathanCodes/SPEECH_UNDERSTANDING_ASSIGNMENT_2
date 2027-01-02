@@ -115,7 +115,7 @@ Not deployed. The full pipeline needs Whisper-medium and Coqui TTS (several GB o
 ## Documentation
 
 - [SETUP.md](SETUP.md): installation, CLI, full pipeline, troubleshooting
-- [docs/REPORT.md](docs/REPORT.md): features, issues and resolutions, industry expectations, testing, limitations
+- [docs/REPORT.md](docs/REPORT.md) ([PDF](docs/REPORT.pdf)): features, issues and resolutions, industry expectations, testing, limitations
 - [Submission README](B23CM1063_SPEECH_ASSIGNMENT_2/README.md) and [implementationNote.pdf](B23CM1063_SPEECH_ASSIGNMENT_2/implementationNote.pdf)
 
 ## Licence and use
